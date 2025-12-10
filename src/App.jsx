@@ -9,6 +9,7 @@ import {
 import { closestCenter } from "@dnd-kit/core";
 
 import Column from "./Column";
+import Modal from "./Modal";
 
 function App() {
   // Sensores para arrastar com o mouse (ou toque)
@@ -17,6 +18,20 @@ function App() {
       activationConstraint: { distance: 5 }, // evita arrastar sem querer
     })
   );
+
+  // Controlador do Modal
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalColumnId, setModalColumnId] = useState(null);
+
+  function openModal(columnId) {
+    setModalColumnId(columnId);
+    setIsModalOpen(true);
+  }
+
+  function closeModal() {
+    setIsModalOpen(false);
+    setModalColumnId(null);
+  }
 
   // Estado das colunas
   const [columns, setColumns] = useState([
@@ -170,12 +185,23 @@ function App() {
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
     >
-      <div className="flex gap-4 p-5 bg-gray-100 min-h-screen">
+
+      <div className="justify-center flex mt-0 p-4 max-w bg-white"><h1 className="text-2xl font-bold text-gray-700">Meu Quadro de Tarefas - Kanban</h1></div>
+
+      <div className="
+        max-w-screen-2xl
+        mx-auto px-10 py-12
+        justify-center
+        items-start
+        flex gap-10
+        bg-gray-50
+        min-h-screen">
         {columns.map(col => (
           <Column
             key={col.id}
             title={col.title}
             cards={col.cards}
+            openModal={() => openModal(col.id)}
             addCard={text => addCardToColumn(col.id, text)}
             columnId={col.id}
           />
@@ -190,7 +216,15 @@ function App() {
           </div>
         )}
       </DragOverlay>
+
+      <Modal 
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSubmit={(text) => addCardToColumn(modalColumnId, text)}
+      ></Modal>
+
     </DndContext>
+
   );
 }
 
